@@ -1,0 +1,42 @@
+{
+  "name": "faculty-bridge",
+  "version": "1.0.0",
+  "description": "A responsive web app for faculty-student meeting management with real-time features",
+  "main": "test-socket.js",
+  "scripts": {
+    "start": "docker-compose up --build",
+    "start:prod": "docker-compose -f docker-compose.prod.yml up -d --build",
+    "stop": "docker-compose down",
+    "stop:prod": "docker-compose -f docker-compose.prod.yml down",
+    "logs": "docker-compose logs -f",
+    "logs:prod": "docker-compose -f docker-compose.prod.yml logs -f",
+    "verify": "node verify.js",
+    "test-socket": "node test-socket.js"
+  },
+  "keywords": [
+    "faculty",
+    "student",
+    "meeting",
+    "management",
+    "real-time",
+    "socket.io",
+    "react",
+    "nodejs",
+    "postgresql"
+  ],
+  "author": "Faculty Bridge Team",
+  "license": "MIT",
+  "devDependencies": {
+    "axios": "^1.4.0",
+    "socket.io-client": "^4.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "docker": ">=20.0.0",
+    "docker-compose": ">=2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/Faculty_project.git"
+  }
+}

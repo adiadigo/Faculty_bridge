@@ -1,0 +1,9 @@
+FROM nginx:alpine
+
+# Copy a simple HTML file
+COPY simple.html /usr/share/nginx/html/index.html
+
+# Simple nginx config
+RUN echo 'server { listen 80; location / { try_files $uri /index.html; } location /api/ { proxy_pass http://backend:4000; } }' > /etc/nginx/conf.d/default.conf
+
+EXPOSE 80

@@ -1,0 +1,71 @@
+# Docker Compose file for Faculty Bridge
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: faculty_bridge
+      POSTGRES_USER: faculty_user
+      POSTGRES_PASSWORD: faculty_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - faculty-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faculty_user -d faculty_bridge"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      JWT_SECRET: dev-jwt-secret-change-in-production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: faculty_user
+      DB_PASSWORD: faculty_password
+      DB_NAME: faculty_bridge
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - faculty-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - faculty-network
+
+  # Uncomment for database administration (disabled by default)
+  # adminer:
+  #   image: adminer
+  #   ports:
+  #     - "8080:8080"
+  #   depends_on:
+  #     - db
+  #   networks:
+  #     - faculty-network
+
+volumes:
+  postgres_data:
+
+networks:
+  faculty-network:
+    driver: bridge

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty Bridge</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .form { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        input, button { padding: 10px; margin: 5px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { background: #e9ecef; padding: 10px; margin: 10px 0; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Faculty Bridge - API Test</h1>
+    
+    <div class="form">
+        <h3>Login Test</h3>
+        <input type="text" id="username" placeholder="Username/Email" value="alice@example.edu">
+        <input type="password" id="password" placeholder="Password" value="Student@123">
+        <button onclick="login()">Login</button>
+        <div id="loginResult" class="result"></div>
+    </div>
+
+    <div class="form">
+        <h3>API Test</h3>
+        <button onclick="testHealth()">Test Health</button>
+        <button onclick="getFaculty()">Get Faculty</button>
+        <div id="apiResult" class="result"></div>
+    </div>
+
+    <script>
+        let token = '';
+        
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ usernameOrEmail: username, password: password })
+                });
+                
+                const data = await response.json();
+                token = data.token;
+                document.getElementById('loginResult').innerHTML = 
+                    `<strong>Success!</strong><br>Role: ${data.role}<br>Name: ${data.user.name}<br>Token: ${token.substring(0, 20)}...`;
+            } catch (error) {
+                document.getElementById('loginResult').innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+        
+        async function testHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                document.getElementById('apiResult').innerHTML = `<strong>Health:</strong> ${JSON.stringify(data)}`;
+            } catch (error) {
+                document.getElementById('apiResult').innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+        
+        async function getFaculty() {
+            if (!token) {
+                document.getElementById('apiResult').innerHTML = '<strong>Please login first</strong>';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/faculty', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                document.getElementById('apiResult').innerHTML = 
+                    `<strong>Faculty:</strong><br>${JSON.stringify(data, null, 2)}`;
+            } catch (error) {
+                document.getElementById('apiResult').innerHTML = `<strong>Error:</strong> ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
